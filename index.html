@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Brew Cafe — Swiggy-Style Online Ordering, Combos &amp; QR Catalogue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=3">
+</head>
+<body>
+  <div class="top-strip">
+    FREE DELIVERY on orders above ₹300! • Order Direct here or via Swiggy, Zomato &amp; Toing
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <div class="brand" id="brandHomeBtn" role="button" tabindex="0">
+          <div class="brand-mark">☕</div>
+          <div class="brand-text">
+            <strong>A Brew Cafe</strong>
+            <span>Simple Food • Big Happiness</span>
+          </div>
+        </div>
+
+        <div class="location-pill" title="Select Delivery Area">
+          <span>📍</span>
+          <select id="headerZoneSelect" aria-label="Select delivery area"></select>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Main navigation">
+        <button type="button" class="nav-btn active" data-nav="store" data-scroll="catalogue">Menu</button>
+        <button type="button" class="nav-btn" data-nav="store" data-scroll="combos">Combos</button>
+        <button type="button" class="nav-btn" data-nav="store" data-scroll="scan-qr">Scan QR</button>
+        <button type="button" class="nav-btn" data-nav="user">My Orders</button>
+        <button type="button" class="nav-btn" data-nav="admin">Admin Panel</button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="headerUserBtn">User Panel</button>
+        <button type="button" class="cart-trigger" id="openCartBtn" aria-label="Open Cart">
+          <span>🛒 Cart</span>
+          <span class="cart-badge" id="headerCartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== VIEW 1: STOREFRONT ==================== -->
+    <div id="view-store" class="view-pane active">
+      <!-- Swiggy-Style Store Header -->
+      <section class="swiggy-hero-wrap">
+        <div class="container">
+          <div class="swiggy-store-card">
+            <div>
+              <div class="store-breadcrumb">Home / Cafe &amp; Fast Food / A Brew Cafe</div>
+              <h1>A Brew Cafe</h1>
+              <div class="store-meta-row">
+                <span class="rating-pill">★ 4.8</span>
+                <span>1.2K+ ratings</span>
+                <span>•</span>
+                <span>25–30 mins</span>
+                <span>•</span>
+                <span style="color:var(--veg-green);">100% Veg &amp; Hygienic</span>
+              </div>
+              <p class="store-sub">
+                Good Food, Good Mood — Simple Food, Big Happiness Always. Burgers, Fries, Maggie, Pasta, Wraps, Stone-Baked Pizzas, Momos, Tandoori Chaap &amp; Thick Shakes.
+              </p>
+
+              <div class="swiggy-deal-strip">
+                <div class="deal-chip">
+                  <div class="deal-chip-icon">%</div>
+                  <div>
+                    <strong>FREE Delivery Above ₹300</strong>
+                    <span>₹0 delivery charge above ₹300 • ₹30 up to ₹300</span>
+                  </div>
+                </div>
+                <div class="deal-chip">
+                  <div class="deal-chip-icon">⚡</div>
+                  <div>
+                    <strong>Direct or App Delivery</strong>
+                    <span>Order direct here, or on Swiggy, Zomato &amp; Toing</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="hero-cta-row">
+                <a class="btn btn-primary" href="#catalogue">Order Now →</a>
+                <a class="btn btn-outline" href="#combos">Special Combos</a>
+                <a class="btn btn-outline" href="#scan-qr">Scan Home QR</a>
+              </div>
+            </div>
+
+            <div class="hero-visual">
+              <img class="hero-photo" src="images/menu/hero-cafe.jpg" alt="A Brew Cafe fresh burgers, fries, and artisan coffee">
+              <div class="hero-badge-float">🔥 Freshly Cooked • Free Delivery &gt; ₹300</div>
+            </div>
+          </div>
+
+          <!-- 5th Uploaded Image: Real A Brew Cafe Interior & Hygienic Kitchen -->
+          <div class="interior-strip">
+            <img src="images/menu/cafe-interior.jpg" alt="Inside A Brew Cafe hygienic kitchen and dining seating">
+            <div>
+              <div class="section-eyebrow">Inside Our Hygienic Cafe &amp; Kitchen</div>
+              <h3 style="margin-bottom:0.25rem;">Prepared Fresh Inside A Brew Cafe</h3>
+              <p style="margin:0 0 0.3rem; font-size:0.84rem; color:var(--muted);">
+                100% Hygienic kitchen • Fresh ingredients • Premium cooking oil • Warm dine-in seating &amp; safe doorstep delivery.
+              </p>
+              <div style="font-size:0.82rem; color:var(--ink);">
+                <strong>Address:</strong> <span id="storeAddressLine"></span> • <strong>Phone:</strong> <span id="storePhoneLine"></span>
+              </div>
+              <div style="font-size:0.78rem; color:var(--muted); margin-top:0.25rem;" id="storeHoursLine"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Swiggy "What's on your mind?" Category Rail -->
+      <section class="mind-section">
+        <div class="container">
+          <div class="section-header" style="margin-bottom:0.2rem;">
+            <div>
+              <div class="section-eyebrow">Explore By Craving</div>
+              <h2 class="section-title">What's on your mind?</h2>
+            </div>
+          </div>
+          <div class="mind-rail" id="mindRail"></div>
+        </div>
+      </section>
+
+      <!-- Home Page QR Code & Alternate Platforms -->
+      <section class="section" id="scan-qr">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <div class="section-eyebrow">Scan &amp; Order From Anywhere</div>
+              <h2 class="section-title">Home Page QR Code &amp; App Ordering</h2>
+            </div>
+            <div style="font-size:0.82rem; color:var(--muted);">
+              Scan to browse &amp; order on phone or switch app QR
+            </div>
+          </div>
+
+          <div class="qr-platform-grid">
+            <div class="qr-card">
+              <div class="qr-frame">
+                <div class="qr-svg-box" id="homeQrBox"></div>
+                <div style="font-size:0.74rem; font-weight:800; margin-top:0.35rem;" id="qrCaption">
+                  Direct Website Catalogue
+                </div>
+              </div>
+              <div>
+                <h3 style="margin-bottom:0.3rem;">Scan QR to Order Instantly</h3>
+                <p style="font-size:0.83rem; color:var(--muted); margin:0;">
+                  Point any smartphone camera at this QR code to open the menu catalogue, or switch the QR to Swiggy, Zomato, or Toing.
+                </p>
+                <div class="qr-tabs" role="tablist">
+                  <button type="button" class="qr-tab active" data-qr-target="site" data-qr-label="Direct Website Catalogue">This Website</button>
+                  <button type="button" class="qr-tab" data-qr-target="swiggy" data-qr-label="A Brew Cafe on Swiggy">Swiggy</button>
+                  <button type="button" class="qr-tab" data-qr-target="zomato" data-qr-label="A Brew Cafe on Zomato">Zomato</button>
+                  <button type="button" class="qr-tab" data-qr-target="toing" data-qr-label="A Brew Cafe on Toing">Toing</button>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+                  <button type="button" class="btn btn-primary btn-sm" id="qrDownloadBtn">Download QR SVG</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="printQrBtn">Print Poster</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="platforms-card">
+              <div>
+                <div class="section-eyebrow" style="color:#ffb36b;">Alternate Food App Options</div>
+                <h3 style="font-size:1.32rem; margin-bottom:0.35rem;">Order Direct or via Swiggy, Zomato &amp; Toing</h3>
+                <p style="margin:0; font-size:0.85rem; color:#d1d5db;">
+                  Prefer app delivery? Tap Swiggy, Zomato, or Toing below — or order right here for zero platform fees &amp; <strong>FREE Delivery above ₹300</strong>.
+                </p>
+              </div>
+
+              <div class="platform-buttons">
+                <a class="platform-btn" id="linkSwiggy" href="#" target="_blank" rel="noopener noreferrer">
+                  <span class="p-tag p-swiggy">Swiggy</span>
+                  <strong>Order on Swiggy</strong>
+                  <small style="color:#d1d5db;">Open listing →</small>
+                </a>
+                <a class="platform-btn" id="linkZomato" href="#" target="_blank" rel="noopener noreferrer">
+                  <span class="p-tag p-zomato">Zomato</span>
+                  <strong>Order on Zomato</strong>
+                  <small style="color:#d1d5db;">Open listing →</small>
+                </a>
+                <a class="platform-btn" id="linkToing" href="#" target="_blank" rel="noopener noreferrer">
+                  <span class="p-tag p-toing">Toing</span>
+                  <strong>Order on Toing</strong>
+                  <small style="color:#d1d5db;">Open listing →</small>
+                </a>
+              </div>
+
+              <div class="delivery-perk-box">
+                <strong>Direct Website Advantage:</strong> ₹0 delivery charge on orders above <strong>₹300</strong> • Every order saved across refreshes with live User &amp; Admin Panels!
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Special Combo Combinations -->
+      <section class="section" id="combos">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <div class="section-eyebrow">Special Combo Combinations</div>
+              <h2 class="section-title">Meal Combo Offers — Attractive Prices &amp; Variants</h2>
+            </div>
+            <p style="margin:0; max-width:44ch; font-size:0.85rem; color:var(--muted);">
+              Curated from our cafe menu with Solo, Duo, Paneer Feast &amp; Party variants.
+            </p>
+          </div>
+          <div class="combo-grid" id="comboGrid"></div>
+        </div>
+      </section>
+
+      <!-- Full Swiggy-Style Menu Catalogue -->
+      <section class="section" id="catalogue">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <div class="section-eyebrow">Full Cafe Menu</div>
+              <h2 class="section-title">Recommended &amp; Add-to-Cart Menu</h2>
+            </div>
+            <div style="font-size:0.85rem; color:var(--veg-green); font-weight:800;">
+              ✓ Free Delivery Above ₹300
+            </div>
+          </div>
+
+          <div class="catalog-controls">
+            <div class="category-pills" id="categoryPills"></div>
+            <div class="search-box">
+              <input type="search" id="menuSearchInput" placeholder="Search for burgers, momos, chaap, pizza, shakes..." aria-label="Search menu items">
+            </div>
+          </div>
+
+          <div class="menu-grid" id="menuGrid"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 2: THANK YOU CONFIRMATION ==================== -->
+    <div id="view-thankyou" class="view-pane">
+      <section class="section">
+        <div class="container" style="max-width:760px;">
+          <div class="panel-card" id="thankYouCard"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 3: USER PANEL ==================== -->
+    <div id="view-user" class="view-pane">
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <div class="section-eyebrow">Customer User Panel</div>
+              <h1 class="section-title">Track Orders, Account &amp; 1-Click Reorder</h1>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" data-nav="store">← Back to Menu</button>
+          </div>
+
+          <div class="panel-card" style="margin-bottom:1.25rem;">
+            <h3 style="margin-bottom:0.35rem;">Instant Order Lookup</h3>
+            <p style="margin:0 0 0.85rem; font-size:0.85rem; color:var(--muted);">
+              Search by Order Number (e.g. <code>ABC-1001</code>) or Phone Number to view live status, delivery address, and items.
+            </p>
+            <form id="userLookupForm" style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:flex-end;">
+              <div class="field" style="flex:1 1 200px;">
+                <label for="lookupOrderInput">Order Number</label>
+                <input id="lookupOrderInput" type="text" placeholder="ABC-1001">
+              </div>
+              <div class="field" style="flex:1 1 200px;">
+                <label for="lookupPhoneInput">Phone Number</label>
+                <input id="lookupPhoneInput" type="tel" placeholder="9876501234">
+              </div>
+              <button type="submit" class="btn btn-primary">Find Order</button>
+              <button type="button" class="btn btn-outline" id="showAllSavedOrdersBtn">Show My Device Orders</button>
+            </form>
+            <div id="userLookupResults" style="margin-top:1.1rem;"></div>
+          </div>
+
+          <div class="panel-card" id="userAuthPanel"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 4: OWNER ADMIN PANEL ==================== -->
+    <div id="view-admin" class="view-pane">
+      <section class="section">
+        <div class="container" id="adminRoot"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <h3>A Brew Cafe</h3>
+        <p>100% Hygienic • Fresh Ingredients • Premium Cooking Oil • Safe Delivery. Free delivery on direct orders above ₹300.</p>
+        <p id="footerHours"></p>
+      </div>
+      <div>
+        <h4>Quick Navigation</h4>
+        <p><a href="#combos" data-nav="store" data-scroll="combos">Special Combo Combinations</a></p>
+        <p><a href="#catalogue" data-nav="store" data-scroll="catalogue">Add-to-Cart Menu</a></p>
+        <p><a href="#user" data-nav="user">Customer User Panel</a></p>
+        <p><a href="#admin" data-nav="admin">Owner Admin Panel</a></p>
+      </div>
+      <div>
+        <h4>Store &amp; Food Apps</h4>
+        <p id="footerAddress"></p>
+        <p id="footerPhone"></p>
+        <p>
+          <a id="footerSwiggy" href="#" target="_blank" rel="noopener noreferrer">Swiggy</a> •
+          <a id="footerZomato" href="#" target="_blank" rel="noopener noreferrer">Zomato</a> •
+          <a id="footerToing" href="#" target="_blank" rel="noopener noreferrer">Toing</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Slide-out Cart & Checkout Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <strong>Your A Brew Cafe Cart</strong>
+        <div style="font-size:0.75rem; color:#d1d5db;">Free delivery on orders above ₹300</div>
+      </div>
+      <button type="button" class="drawer-close" id="closeCartBtn" aria-label="Close Cart">&times;</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="free-delivery-meter" id="freeDeliveryMeter">
+        <div id="freeDeliveryText">Orders above ₹300 get FREE Delivery (no delivery charge)!</div>
+        <div class="meter-track"><div class="meter-fill" id="freeDeliveryFill"></div></div>
+      </div>
+
+      <div class="cart-items-list" id="cartItemsList"></div>
+
+      <div class="totals-box" id="cartTotalsBox" hidden>
+        <div class="totals-row"><span>Item Total</span><strong id="cartSubtotal">₹0</strong></div>
+        <div class="totals-row"><span>Delivery Partner Fee</span><strong id="cartDeliveryFee">₹0</strong></div>
+        <div class="totals-row grand"><span>To Pay (Pay on Delivery)</span><span id="cartGrandTotal">₹0</span></div>
+      </div>
+
+      <div id="checkoutSection" hidden>
+        <div class="demo-note">Demo site. Please use a made-up name and phone number.</div>
+        <form id="checkoutForm" class="form-grid" style="margin-top:0.75rem;">
+          <div class="field">
+            <label for="custName">Your Name *</label>
+            <input id="custName" type="text" required minlength="2" maxlength="80" placeholder="e.g. Aarav Sharma">
+          </div>
+          <div class="field">
+            <label for="custPhone">Phone Number *</label>
+            <input id="custPhone" type="tel" required minlength="8" maxlength="18" placeholder="e.g. 9876501234">
+          </div>
+          <div class="field">
+            <label for="custZone">Delivery Area *</label>
+            <select id="custZone" required></select>
+          </div>
+          <div class="field">
+            <label for="custAddress">Full Delivery Address (Flat / Floor / Landmark) *</label>
+            <textarea id="custAddress" rows="2" required minlength="8" maxlength="300" placeholder="House/Flat No, Building, Street, Landmark"></textarea>
+          </div>
+          <div class="field">
+            <label for="custSlot">Delivery Slot</label>
+            <select id="custSlot">
+              <option value="ASAP (25-35 mins)">ASAP (25-35 mins)</option>
+              <option value="Lunch (12:00 PM - 1:30 PM)">Lunch (12:00 PM - 1:30 PM)</option>
+              <option value="Evening Snacks (4:30 PM - 6:30 PM)">Evening Snacks (4:30 PM - 6:30 PM)</option>
+              <option value="Dinner (7:30 PM - 9:30 PM)">Dinner (7:30 PM - 9:30 PM)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="custNote">Cooking / Delivery Note (Optional)</label>
+            <input id="custNote" type="text" maxlength="200" placeholder="e.g. Extra spicy chutney, ring doorbell">
+          </div>
+          <div id="checkoutError" class="flash-error" hidden></div>
+          <button type="submit" class="btn btn-green" id="placeOrderBtn">Place Direct Order →</button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Swiggy-Style Green Floating Bottom Cart Bar -->
+  <div class="mobile-cart-bar" id="mobileCartBar">
+    <div>
+      <strong id="mobileCartSummary">0 items | ₹0</strong>
+      <div style="font-size:0.74rem; color:#e6fffa;" id="mobileDeliveryHint">Free delivery above ₹300</div>
+    </div>
+    <button type="button" class="btn btn-sm" style="background:#fff; color:#1ba672;" id="mobileOpenCartBtn">VIEW CART →</button>
+  </div>
+
+  <!-- Bottom-Middle Small Cafe Location Map -->
+  <aside class="mini-map-dock no-print" id="miniMapDock" aria-label="A Brew Cafe Location Map">
+    <div class="mini-map-head">
+      <span>📍 Cafe Location Map</span>
+      <button type="button" class="mini-map-toggle" id="miniMapToggleBtn">Hide</button>
+    </div>
+    <div class="mini-map-body">
+      <a id="miniMapVisualLink" href="#" target="_blank" rel="noopener noreferrer" title="Open A Brew Cafe in Google Maps" style="display:block;">
+        <svg class="mini-map-frame" viewBox="0 0 280 96" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of Plot No. 136 and 136 A, Bhagwati Garden Extension, Uttam Nagar beside Satyam Public School">
+          <rect width="280" height="96" fill="#e9f0e8"/>
+          <path d="M0 24 L280 34 M0 74 L280 62 M76 0 L68 96 M196 0 L208 96" stroke="#ffffff" stroke-width="7"/>
+          <path d="M0 24 L280 34 M0 74 L280 62 M76 0 L68 96 M196 0 L208 96" stroke="#d5dde5" stroke-width="1.5"/>
+          <rect x="92" y="38" width="54" height="22" rx="4" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+          <text x="119" y="52" font-size="6.8" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#1e40af">Satyam School</text>
+          <circle cx="164" cy="48" r="14" fill="rgba(252,128,25,0.22)"/>
+          <circle cx="164" cy="48" r="7" fill="#fc8019" stroke="#ffffff" stroke-width="2"/>
+          <rect x="174" y="34" width="84" height="20" rx="5" fill="#282c3f"/>
+          <text x="216" y="47" font-size="7.2" font-family="sans-serif" font-weight="800" text-anchor="middle" fill="#ffffff">☕ A Brew Cafe</text>
+          <text x="12" y="15" font-size="6.8" font-family="sans-serif" font-weight="700" fill="#5a685f">Bhagwati Garden Ext • Uttam Nagar</text>
+        </svg>
+      </a>
+      <div class="mini-map-foot">
+        <span title="Plot No. 136 &amp; 136 A, Second Floor Back Side, Bhagwati garden Extension, Uttam Nagar. LandMark Beside Satyam Public School">Plot 136 &amp; 136A • Beside Satyam Public School</span>
+        <a id="miniMapExternalLink" href="#" target="_blank" rel="noopener noreferrer">Directions →</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Bottom-Right Google-Style Chatbot Window (Website LLM & RAG Assistant) -->
+  <button type="button" class="gchat-fab no-print" id="brewChatFab" aria-label="Open Google-style Brew AI Chat">
+    <span class="gchat-sparkle">✦</span>
+    <span>Ask Brew AI (LLM &amp; RAG)</span>
+  </button>
+
+  <section class="gchat-window no-print" id="brewChatWindow" aria-hidden="true" aria-label="Brew AI RAG Chatbot">
+    <div class="gchat-header">
+      <div class="gchat-header-title">
+        <strong>Brew AI • Google-Style Assistant</strong>
+        <small id="brewChatModeLabel">Built-in RAG Engine • Grounded Local AI</small>
+      </div>
+      <div style="display:flex; gap:0.35rem;">
+        <button type="button" class="gchat-icon-btn" id="brewChatSettingsBtn" title="Optional Gemini API Key">⚙</button>
+        <button type="button" class="gchat-icon-btn" id="brewChatClose" aria-label="Close Chat">&times;</button>
+      </div>
+    </div>
+
+    <div class="gchat-keybar" id="brewChatKeyBar" hidden>
+      <input id="brewGeminiKeyInput" type="password" placeholder="Optional Google Gemini API Key (session only)">
+      <button type="button" class="btn btn-primary btn-sm" id="brewGeminiKeySave">Save</button>
+    </div>
+
+    <div class="gchat-chips">
+      <button type="button" class="gchat-chip" data-q="How does LLM and RAG work on this website?">LLM &amp; RAG Details</button>
+      <button type="button" class="gchat-chip" data-q="What is the cafe address, phone and opening hours?">Address &amp; Hours</button>
+      <button type="button" class="gchat-chip" data-q="Show combo offers and free delivery rules">Combos &amp; Free Delivery</button>
+      <button type="button" class="gchat-chip" data-q="How is admin security implemented?">Security Details</button>
+    </div>
+
+    <div class="gchat-messages" id="brewChatMessages"></div>
+
+    <form class="gchat-form" id="brewChatForm">
+      <input id="brewChatInput" type="text" placeholder="Ask about website LLM, RAG, menu, hours..." required maxlength="300">
+      <button type="submit" class="gchat-send">Send</button>
+    </form>
+  </section>
+
+  <script src="js/qr.js?v=3"></script>
+  <script src="js/data.js?v=3"></script>
+  <script src="js/rag_bot.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
+</body>
+</html>
