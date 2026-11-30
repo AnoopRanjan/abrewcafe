@@ -222,6 +222,12 @@
   let lastOrderNumber = null;
   let adminFilterStatus = "";
   let adminSearchQuery = "";
+  let adminActiveSection = "all"; // 'all' | 'orders' | 'users' | 'menu' | 'settings' | 'security'
+  let serverUsersCache = null;
+
+  function isHttpOrigin() {
+    return window.location.protocol === "http:" || window.location.protocol === "https:";
+  }
 
   function logAudit(eventType, actor, details) {
     const now = new Date();
@@ -1059,13 +1065,43 @@
       el("button", { type: "submit", class: "btn btn-primary", text: "Sign In" }),
     ]);
 
-    loginForm.addEventListener("submit", (e) => {
+    loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       errBox.hidden = true;
       const email = sanitizeText(document.getElementById("uLoginEmail").value, 120).toLowerCase();
       const pw = document.getElementById("uLoginPw").value;
+
+      if (isHttpOrigin()) {
+        try {
+          const resp = await fetch("/api/users/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password: pw }),
+          });
+          const data = await resp.json();
+          if (resp.ok && data.user) {
+            let localMatch = state.users.find((x) => x.email === email);
+            if (!localMatch) {
+              localMatch = { ...data.user, salt: "", pwHash: "" };
+              state.users.push(localMatch);
+            }
+            state.currentUserId = localMatch.id;
+            logAudit("USER_LOGIN", email, "Customer signed in (JSON store)");
+            saveState();
+            renderUserPanel();
+            return;
+          } else {
+            errBox.textContent = data.error || "Invalid email or passphrase.";
+            errBox.hidden = false;
+            return;
+          }
+        } catch {
+          // Fall back to localStorage below if offline
+        }
+      }
+
       const found = state.users.find((x) => x.email === email);
-      if (!found || hashWithSalt(pw, found.salt) !== found.pwHash) {
+      if (!found || !found.salt || !constantTimeEq(iterHash(pw, found.salt), found.pwHash)) {
         errBox.textContent = "Invalid email or passphrase.";
         errBox.hidden = false;
         return;
@@ -1086,7 +1122,7 @@
       el("button", { type: "submit", class: "btn btn-forest", text: "Create Account" }),
     ]);
 
-    regForm.addEventListener("submit", (e) => {
+    regForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       errBox.hidden = true;
       const name = sanitizeText(document.getElementById("uRegName").value, 80);
@@ -1105,12 +1141,41 @@
         errBox.hidden = false;
         return;
       }
+
+      if (isHttpOrigin()) {
+        try {
+          const resp = await fetch("/api/users/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, phone, email, defaultAddress: addr, password: pw }),
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            errBox.textContent = data.error || "Could not register account.";
+            errBox.hidden = false;
+            return;
+          }
+          const savedUser = data.user;
+          state.users = state.users.filter((x) => x.email !== email);
+          state.users.push(savedUser);
+          state.currentUserId = savedUser.id;
+          serverUsersCache = null;
+          logAudit("USER_REGISTER", email, "Saved to data/registered_users.json");
+          saveState();
+          renderUserPanel();
+          return;
+        } catch {
+          // Fall back to localStorage if server unreachable
+        }
+      }
+
       if (state.users.some((x) => x.email === email)) {
         errBox.textContent = "Email already registered.";
         errBox.hidden = false;
         return;
       }
       const salt = randomHex(12);
+      const nowStr = new Date().toISOString().slice(0, 10);
       const newUser = {
         id: Date.now(),
         name,
@@ -1118,7 +1183,8 @@
         email,
         defaultAddress: addr,
         salt,
-        pwHash: hashWithSalt(pw, salt),
+        pwHash: iterHash(pw, salt),
+        registeredAt: nowStr,
       };
       state.users.push(newUser);
       state.currentUserId = newUser.id;
@@ -1152,7 +1218,7 @@
         el("button", { type: "submit", class: "btn btn-primary", text: "Sign In to Admin Panel" }),
       ]);
 
-      form.addEventListener("submit", (e) => {
+      form.addEventListener("submit", async (e) => {
         e.preventDefault();
         err.hidden = true;
         const nowMs = Date.now();
@@ -1169,6 +1235,22 @@
         const pOk = constantTimeEq(iterHash(pw, cred.salt), cred.passHash);
 
         if (uOk && pOk) {
+          if (isHttpOrigin()) {
+            try {
+              await fetch("/api/admin/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password: pw }),
+              });
+              const ur = await fetch("/api/users");
+              if (ur.ok) {
+                const udata = await ur.json();
+                serverUsersCache = Array.isArray(udata.users) ? udata.users : [];
+              }
+            } catch {
+              // ignore if offline
+            }
+          }
           const token = randomHex(24);
           state.adminActiveToken = token;
           state.adminSessionToken = token;
@@ -1213,12 +1295,45 @@
     const exportBtn = el("button", { type: "button", class: "btn btn-primary btn-sm", text: "Export Orders CSV" });
     exportBtn.addEventListener("click", exportOrdersCsv);
     const lockBtn = el("button", { type: "button", class: "btn btn-outline btn-sm", text: "Lock Admin Session" });
-    lockBtn.addEventListener("click", () => {
+    lockBtn.addEventListener("click", async () => {
+      if (isHttpOrigin()) {
+        try {
+          await fetch("/api/admin/logout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+        } catch {
+          // ignore
+        }
+      }
+      serverUsersCache = null;
       logAudit("ADMIN_LOCKED", "Owner (Verified)", "Owner locked admin session");
       state.adminSessionToken = null;
       saveState();
       renderAdminPanel();
     });
+
+    // Fetch latest registered users from data/registered_users.json if not cached
+    if (isHttpOrigin() && serverUsersCache === null) {
+      fetch("/api/users")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d && Array.isArray(d.users)) {
+            serverUsersCache = d.users;
+            renderAdminPanel();
+          } else {
+            serverUsersCache = [];
+          }
+        })
+        .catch(() => {
+          serverUsersCache = [];
+        });
+    }
+
+    // Merge JSON file users + any offline-created local users
+    const mergedUsersMap = new Map();
+    (serverUsersCache || []).forEach((u) => mergedUsersMap.set(u.email, u));
+    state.users.forEach((u) => {
+      if (!mergedUsersMap.has(u.email)) mergedUsersMap.set(u.email, u);
+    });
+    const allRegisteredUsers = Array.from(mergedUsersMap.values());
 
     const header = el("div", { class: "section-header" }, [
       el("div", {}, [
@@ -1469,15 +1584,115 @@
       ]),
     ]);
 
+    // Registered Users (JSON File) Card
+    const exportUsersBtn = el("button", { type: "button", class: "btn btn-outline btn-sm", text: "Download registered_users.json" });
+    exportUsersBtn.addEventListener("click", () => {
+      const safeUsers = allRegisteredUsers.map((u) => ({
+        id: u.id,
+        name: u.name,
+        phone: u.phone,
+        email: u.email,
+        defaultAddress: u.defaultAddress || "",
+        registeredAt: u.registeredAt || "",
+      }));
+      const blob = new Blob([JSON.stringify({ users: safeUsers }, null, 2)], { type: "application/json;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = el("a", { href: url, download: "registered_users.json" });
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    const usersTbody = el("tbody");
+    allRegisteredUsers.forEach((u) => {
+      const uDigits = String(u.phone || "").replace(/\D/g, "").slice(-10);
+      const ordCount = state.orders.filter(
+        (o) => o.userId === u.id || (uDigits && o.phone.replace(/\D/g, "").endsWith(uDigits))
+      ).length;
+      usersTbody.appendChild(
+        el("tr", {}, [
+          el("td", {}, [el("strong", { text: u.name }), el("br"), el("small", { style: "color:var(--muted);", text: `ID: ${u.id}` })]),
+          el("td", { text: u.phone }),
+          el("td", { text: u.email }),
+          el("td", { text: u.defaultAddress || "—" }),
+          el("td", { text: u.registeredAt || "Saved" }),
+          el("td", {}, el("span", { class: "status-badge status-Delivered", text: `${ordCount} order(s)` })),
+        ])
+      );
+    });
+
+    const usersCard = el("div", { class: "panel-card", style: "margin-bottom:1.4rem;" }, [
+      el("div", { style: "display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.75rem; align-items:center; margin-bottom:0.9rem;" }, [
+        el("div", {}, [
+          el("h2", { text: `Registered Users (${allRegisteredUsers.length})` }),
+          el("p", { style: "margin:0; font-size:0.84rem; color:var(--muted);", text: "Maintained in JSON store (data/registered_users.json) — password hashes are never exposed." }),
+        ]),
+        exportUsersBtn,
+      ]),
+      allRegisteredUsers.length
+        ? el("div", { class: "orders-table-wrap" }, [
+            el("table", { class: "orders-table" }, [
+              el("thead", {}, el("tr", {}, [
+                el("th", { text: "Name & ID" }),
+                el("th", { text: "Phone" }),
+                el("th", { text: "Email" }),
+                el("th", { text: "Saved Address" }),
+                el("th", { text: "Registered At" }),
+                el("th", { text: "Orders" }),
+              ])),
+              usersTbody,
+            ]),
+          ])
+        : el("p", { style: "margin:0; color:var(--muted);", text: "No registered users yet. Accounts created in User Panel are automatically saved to data/registered_users.json." }),
+    ]);
+
+    // Left Scrollable Horizontal / Vertical Admin Menu
+    const menuItemsDef = [
+      { id: "all", label: "📋 All Overview", count: null },
+      { id: "orders", label: "📦 Orders List View", count: totalOrders },
+      { id: "users", label: "👥 Registered Users (JSON)", count: allRegisteredUsers.length },
+      { id: "menu", label: "🍔 Menu & Combos", count: MENU_ITEMS.length + COMBO_OFFERS.length },
+      { id: "settings", label: "🔗 Store Links", count: null },
+      { id: "security", label: "🛡️ Security Audit", count: state.auditLogs.length },
+    ];
+
+    const menuList = el("div", { class: "admin-menu-list" });
+    menuItemsDef.forEach((item) => {
+      const b = el("button", {
+        type: "button",
+        class: `admin-menu-btn ${adminActiveSection === item.id ? "active" : ""}`,
+      }, [
+        el("span", { text: item.label }),
+        item.count !== null ? el("span", { class: "admin-menu-count", text: String(item.count) }) : null,
+      ]);
+      b.addEventListener("click", () => {
+        adminActiveSection = item.id;
+        renderAdminPanel();
+      });
+      menuList.appendChild(b);
+    });
+
+    const leftMenu = el("aside", { class: "admin-left-menu", "aria-label": "Admin navigation menu" }, [
+      el("div", { class: "admin-menu-title", text: "Owner Navigation Menu" }),
+      menuList,
+    ]);
+
+    const mainArea = el("div", { class: "admin-main-area" });
+    if (adminActiveSection === "all" || adminActiveSection === "orders") mainArea.appendChild(listCard);
+    if (adminActiveSection === "all" || adminActiveSection === "users") mainArea.appendChild(usersCard);
+    if (adminActiveSection === "all" || adminActiveSection === "menu") mainArea.appendChild(managerCard);
+    if (adminActiveSection === "all" || adminActiveSection === "settings" || adminActiveSection === "security") {
+      const bottomGrid = el("div", { style: "display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:1.15rem;" });
+      if (adminActiveSection === "all" || adminActiveSection === "settings") bottomGrid.appendChild(el("div", { class: "panel-card" }, settingsForm));
+      if (adminActiveSection === "all" || adminActiveSection === "security") bottomGrid.appendChild(securityCard);
+      mainArea.appendChild(bottomGrid);
+    }
+
     root.append(
       header,
       kpis,
-      listCard,
-      managerCard,
-      el("div", { style: "display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:1.15rem;" }, [
-        el("div", { class: "panel-card" }, settingsForm),
-        securityCard,
-      ])
+      el("div", { class: "admin-shell" }, [leftMenu, mainArea])
     );
   }
 
